@@ -1,6 +1,8 @@
 (function (window) {
+  var loading;
   function loadAmap(plugins) {
-    return fetch("/api/nav/config", { cache: "no-store" }).then(function (response) {
+    if (loading) return loading;
+    loading = fetch("/api/nav/config", { cache: "no-store" }).then(function (response) {
       return response.json().catch(function () {
         return {};
       }).then(function (body) {
@@ -34,7 +36,11 @@
           document.head.appendChild(script);
         });
       });
+    }).catch(function (error) {
+      loading = null;
+      throw error;
     });
+    return loading;
   }
 
   window.loadAmap = loadAmap;

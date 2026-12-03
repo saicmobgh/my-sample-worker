@@ -6,46 +6,71 @@
     <link rel="icon" type="image/jpeg" href="/assets/favicon.jpeg">
     <link rel="stylesheet" href="/assets/poi.css">
     <link rel="stylesheet" href="/assets/poi-search.css">
-    <title>POI 地点搜索</title>
+    <title>POI 搜索与详情</title>
   </head>
   <body>
     <main class="page">
       <header class="page-header">
-        <div><p class="eyebrow">高德地图工具</p><h1>POI 地点搜索</h1><p>选择城市，输入地点名称或类别，查询 POI 信息。</p></div>
-        <nav aria-label="页面导航"><a href="/">首页</a><a href="/poi.html">POI 详情</a><a href="/mark.html">标记</a><a href="/route.html">路线规划</a></nav>
+        <div><p class="eyebrow">高德地图工具</p><h1>POI 搜索与详情</h1><p>按城市和关键词搜索，结果直接显示地点详情；也可以用 POI ID 查询。</p></div>
+        <nav aria-label="页面导航"><a href="/">首页</a><a href="/mark.html">标记</a><a href="/route.html">路线规划</a></nav>
       </header>
 
       <form id="search-form" class="search" novalidate>
-        <div class="search-grid">
+        <div class="region-grid">
           <div>
-            <label for="city">城市</label>
-            <select id="city" name="city" required aria-describedby="search-help">
-              <option value="">请选择城市</option>
-              <option>北京市</option><option>上海市</option><option>天津市</option><option>重庆市</option>
-              <option>广州市</option><option>深圳市</option><option>杭州市</option><option>南京市</option>
-              <option>苏州市</option><option>成都市</option><option>武汉市</option><option>西安市</option>
-              <option>长沙市</option><option>郑州市</option><option>济南市</option><option>青岛市</option>
-              <option>福州市</option><option>厦门市</option><option>合肥市</option><option>南昌市</option>
-              <option>昆明市</option><option>贵阳市</option><option>南宁市</option><option>海口市</option>
-              <option>沈阳市</option><option>大连市</option><option>长春市</option><option>哈尔滨市</option>
-              <option>石家庄市</option><option>太原市</option><option>兰州市</option><option>乌鲁木齐市</option>
-              <option value="other">其他城市…</option>
+            <label for="province">省份 / 直辖市</label>
+            <select id="province" name="province" disabled aria-describedby="region-status">
+              <option value="">正在加载省份…</option>
             </select>
           </div>
-          <div id="custom-city-field" hidden>
-            <label for="custom-city">城市名称</label>
-            <input id="custom-city" name="custom-city" maxlength="40" placeholder="例如：珠海市" autocomplete="address-level2">
+          <div>
+            <label for="city">城市</label>
+            <select id="city" name="city" disabled aria-describedby="city-help region-status">
+              <option value="">请先选择省份</option>
+            </select>
           </div>
+          <div id="custom-city-field">
+            <label for="custom-city">直接输入城市名称</label>
+            <input id="custom-city" name="custom-city" maxlength="40" placeholder="例如：珠海市" autocomplete="address-level2" aria-describedby="city-help">
+          </div>
+        </div>
+        <p id="city-help">可按省市选择，也可直接输入城市名称；填写名称时优先使用输入内容。</p>
+        <div class="region-feedback">
+          <p id="region-status" role="status" aria-live="polite">正在加载省市选项，也可直接输入城市名称。</p>
+          <button id="reload-regions" type="button" hidden>重新加载</button>
+        </div>
+        <div class="search-grid">
           <div class="keyword-field">
             <label for="keyword">关键词</label>
             <input id="keyword" name="keyword" type="search" required maxlength="80" placeholder="例如：咖啡店、北京大学" aria-describedby="search-help">
           </div>
           <button id="search-button" type="submit">搜索 POI</button>
         </div>
-        <p id="search-help">仅查询所选城市内的地点。每页 20 条；点击结果可查看 POI 详情。</p>
+        <p id="search-help">仅查询所选或输入城市内的地点。每页查询 20 个主地点，并补充相关子地点和提示结果；主地点最多查看前 200 条。</p>
       </form>
 
-      <p id="status" class="status" role="status" aria-live="polite">请选择城市并输入关键词。</p>
+      <form id="poi-form" class="search id-search" autocomplete="off">
+        <label for="poi-id">按 POI ID 查询</label>
+        <div class="search-row"><input id="poi-id" name="id" required spellcheck="false" placeholder="例如 B000A83U0P" aria-describedby="poi-search-help"><button id="poi-detail-button" type="submit">查询 POI</button></div>
+        <p id="poi-search-help">可输入高德 POI ID，或使用带 ?id=POI_ID 的链接直接打开结果。</p>
+      </form>
+
+      <p id="poi-status" class="status" role="status" aria-live="polite">输入 POI ID 可单独查询地点。</p>
+      <section id="poi-result" class="result" hidden aria-label="POI ID 查询结果">
+        <div class="card">
+          <p class="eyebrow">查询结果</p>
+          <h2 id="poi-name"></h2>
+          <dl id="poi-fields" class="fields"></dl>
+        </div>
+        <div id="map-section" class="card" hidden>
+          <h2>地图位置</h2>
+          <div id="poi-map" class="map" aria-label="POI 所在位置地图"></div>
+          <p id="map-status" class="map-status" role="status"></p>
+        </div>
+        <details class="card raw-data"><summary>查看查询结果数据</summary><pre id="poi-json"></pre></details>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite">请选择省市或输入城市名称，并填写关键词。</p>
       <section id="results-section" class="search-results" aria-label="POI 搜索结果" aria-busy="false" hidden>
         <h2 id="results-heading">搜索结果</h2>
         <div id="results" class="poi-list"></div>
@@ -58,5 +83,6 @@
     </main>
     <script src="/assets/amap-loader.js"></script>
     <script src="/assets/poi-search-app.js"></script>
+    <script src="/assets/poi-app.js"></script>
   </body>
 </html>

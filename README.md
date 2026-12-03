@@ -24,8 +24,7 @@
 - 首页：<https://wk.depsek.de5.net/>
 - 标记页面：<https://wk.depsek.de5.net/mark.html>
 - 路线规划页面：<https://wk.depsek.de5.net/route.html>
-- POI 地点搜索页面：<https://wk.depsek.de5.net/poi-search.html>
-- POI 详情查询页面：<https://wk.depsek.de5.net/poi.html>
+- POI 搜索与详情页面：<https://wk.depsek.de5.net/poi-search.html>
 
 ## 功能与 API
 
@@ -34,23 +33,21 @@
 - `GET /`：项目首页。
 - `GET /mark.html`：地图坐标标记页面。
 - `GET /route.html`：地图路线规划页面。
-- `GET /poi-search.html`：选择城市并输入关键词，搜索 POI 信息。
-- `GET /poi.html`：根据 POI ID 查询地点详情、经纬度和导航入口。
+- `GET /poi-search.html`：按城市和关键词搜索 POI，直接展示详情；也可按 POI ID 查询地图位置。
+- `GET /poi.html`：旧入口跳转至统一页面，并保留 `?id=` 查询参数。
 - `/assets/*`：前端 JavaScript、CSS 和图标。
 
-### POI 地点搜索
+### POI 搜索与详情
 
-从首页点击“POI 搜索”，选择城市并输入地点名称或类别（例如“咖啡店”）。其他城市可手动输入城市名称。页面仅搜索所选城市，显示地点名称、POI ID、地址、分类、经纬度和电话，并可打开 POI 详情页。
+从首页点击“POI 搜索与详情”，通过省份、城市两级下拉框选择城市，或直接输入城市名称，再填写地点名称或类别（例如“咖啡店”）。手动填写城市名称时优先使用输入内容，无需先选择省份。省市列表由高德行政区查询服务加载，直辖市直接作为城市使用；加载失败可重试，也可直接输入城市。搜索结果直接显示地点信息，并自动按 POI ID 补充导航入口、营业时间、评分等详情；单条详情查询失败时仍显示搜索结果中的信息。
 
-使用已有的高德 JS API `PlaceSearch.search` 和 `amap_key`、`amap_secret` 配置，无需在页面填写密钥。支持每页 20 条的分页，最多查看前 200 条；无结果、网络超时或服务错误时会显示提示。
+使用已有的高德 JS API `PlaceSearch.search`、`PlaceSearch.getDetails` 和 `amap_key`、`amap_secret` 配置，无需在页面填写密钥。主地点每页 20 条，最多查看前 200 条；子地点和地点提示作为补充结果展示，不占用主地点名额。普通搜索结果先显示，地点提示在后台补充；无结果、网络超时或服务错误时会显示提示。
 
-### POI 详情查询
+同一页面还可输入高德 POI ID 单独查询，显示地点名称、经纬度（经度在前）、地址、类型、导航入口及地图位置。支持分享带查询参数的地址，例如：
 
-打开 POI 详情页，输入高德 POI ID 后查询。页面显示地点名称、经纬度（经度在前）、地址、类型等字段；接口返回导航入口时也会显示，并在地图上标出 POI。支持分享带查询参数的地址，例如：
+<https://wk.depsek.de5.net/poi-search.html?id=B000A83U0P>
 
-<https://wk.depsek.de5.net/poi.html?id=B000A83U0P>
-
-页面使用高德 JS API 的 PlaceSearch.getDetails 查询 POI，需要配置现有的 amap_key 与 amap_secret。若接口未返回经纬度，仍可查看其他详情及查询结果 JSON。
+旧的 `/poi.html?id=...` 链接会跳转到统一页面。若详情接口未返回经纬度，仍可查看其他详情及查询结果 JSON。
 
 ### 基础 API
 

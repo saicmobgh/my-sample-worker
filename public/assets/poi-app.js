@@ -3,9 +3,9 @@
 
   const form = document.getElementById("poi-form");
   const input = document.getElementById("poi-id");
-  const button = document.getElementById("search-button");
-  const status = document.getElementById("status");
-  const result = document.getElementById("result");
+  const button = document.getElementById("poi-detail-button");
+  const status = document.getElementById("poi-status");
+  const result = document.getElementById("poi-result");
   const name = document.getElementById("poi-name");
   const fields = document.getElementById("poi-fields");
   const raw = document.getElementById("poi-json");
@@ -23,7 +23,7 @@
 
   function loadSearchPlugin() {
     if (!amapPromise) {
-      amapPromise = window.loadAmap("AMap.PlaceSearch,AMap.Autocomplete,AMap.Scale").catch(function (error) {
+      amapPromise = window.loadAmap("AMap.PlaceSearch,AMap.DistrictSearch,AMap.Autocomplete,AMap.Scale").catch(function (error) {
         amapPromise = null;
         throw error;
       });
@@ -132,7 +132,8 @@
           placeSearch.getDetails(id, function (queryStatus, response) {
             const pois = response && response.poiList && response.poiList.pois;
             if (queryStatus === "complete" && Array.isArray(pois) && pois.length) {
-              resolve({ poi: pois[0], body: response, source: "details" });
+              const poi = pois.find(function (entry) { return entry.id === id; });
+              resolve(poi ? { poi: poi, body: response, source: "details" } : null);
             } else if (queryStatus === "no_data" || queryStatus === "complete") {
               resolve(null);
             } else {
@@ -187,9 +188,14 @@
       if (currentSearch !== searchNumber) return;
       let match = await getDetails(id);
       if (currentSearch !== searchNumber) return;
-      if (!match && fallbackHints[id]) {
+      const params = new URLSearchParams(window.location.search);
+      const linkedName = (params.get("name") || "").trim();
+      const linkedCity = (params.get("city") || "").trim();
+      const linkedHint = params.get("id") === id && linkedName && linkedName.length <= 120 && linkedCity && linkedCity.length <= 40
+        ? { keyword: linkedName, city: linkedCity } : null;
+      if (!match && (linkedHint || fallbackHints[id])) {
         status.textContent = "详情接口无数据，正在核对高德地点提示…";
-        match = await getAutocompleteTip(id, fallbackHints[id]);
+        match = await getAutocompleteTip(id, linkedHint || fallbackHints[id]);
       }
       if (currentSearch !== searchNumber) return;
       if (!match) throw new Error("未找到对应的 POI，请检查 ID。");
@@ -198,6 +204,10 @@
         ? "已按 POI ID 从高德地点提示中找到该地点。详情接口无数据，仅展示基本信息；地图坐标不能视为导航入口坐标。"
         : "查询成功。";
       const url = new URL(window.location.href);
+      if (url.searchParams.get("id") !== id) {
+        url.searchParams.delete("name");
+        url.searchParams.delete("city");
+      }
       url.searchParams.set("id", id);
       window.history.replaceState(null, "", url);
     } catch (error) {
