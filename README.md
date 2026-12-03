@@ -24,6 +24,7 @@
 - 首页：<https://wk.depsek.de5.net/>
 - 标记页面：<https://wk.depsek.de5.net/mark.html>
 - 路线规划页面：<https://wk.depsek.de5.net/route.html>
+- POI 地点搜索页面：<https://wk.depsek.de5.net/poi-search.html>
 - POI 详情查询页面：<https://wk.depsek.de5.net/poi.html>
 
 ## 功能与 API
@@ -33,8 +34,15 @@
 - `GET /`：项目首页。
 - `GET /mark.html`：地图坐标标记页面。
 - `GET /route.html`：地图路线规划页面。
+- `GET /poi-search.html`：选择城市并输入关键词，搜索 POI 信息。
 - `GET /poi.html`：根据 POI ID 查询地点详情、经纬度和导航入口。
 - `/assets/*`：前端 JavaScript、CSS 和图标。
+
+### POI 地点搜索
+
+从首页点击“POI 搜索”，选择城市并输入地点名称或类别（例如“咖啡店”）。其他城市可手动输入城市名称。页面仅搜索所选城市，显示地点名称、POI ID、地址、分类、经纬度和电话，并可打开 POI 详情页。
+
+使用已有的高德 JS API `PlaceSearch.search` 和 `amap_key`、`amap_secret` 配置，无需在页面填写密钥。支持每页 20 条的分页，最多查看前 200 条；无结果、网络超时或服务错误时会显示提示。
 
 ### POI 详情查询
 

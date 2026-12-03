@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/jpeg" href="/assets/favicon.jpeg">
+    <link rel="stylesheet" href="/assets/poi.css">
+    <link rel="stylesheet" href="/assets/poi-search.css">
+    <title>POI 地点搜索</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div><p class="eyebrow">高德地图工具</p><h1>POI 地点搜索</h1><p>选择城市，输入地点名称或类别，查询 POI 信息。</p></div>
+        <nav aria-label="页面导航"><a href="/">首页</a><a href="/poi.html">POI 详情</a><a href="/mark.html">标记</a><a href="/route.html">路线规划</a></nav>
+      </header>
+
+      <form id="search-form" class="search" novalidate>
+        <div class="search-grid">
+          <div>
+            <label for="city">城市</label>
+            <select id="city" name="city" required aria-describedby="search-help">
+              <option value="">请选择城市</option>
+              <option>北京市</option><option>上海市</option><option>天津市</option><option>重庆市</option>
+              <option>广州市</option><option>深圳市</option><option>杭州市</option><option>南京市</option>
+              <option>苏州市</option><option>成都市</option><option>武汉市</option><option>西安市</option>
+              <option>长沙市</option><option>郑州市</option><option>济南市</option><option>青岛市</option>
+              <option>福州市</option><option>厦门市</option><option>合肥市</option><option>南昌市</option>
+              <option>昆明市</option><option>贵阳市</option><option>南宁市</option><option>海口市</option>
+              <option>沈阳市</option><option>大连市</option><option>长春市</option><option>哈尔滨市</option>
+              <option>石家庄市</option><option>太原市</option><option>兰州市</option><option>乌鲁木齐市</option>
+              <option value="other">其他城市…</option>
+            </select>
+          </div>
+          <div id="custom-city-field" hidden>
+            <label for="custom-city">城市名称</label>
+            <input id="custom-city" name="custom-city" maxlength="40" placeholder="例如：珠海市" autocomplete="address-level2">
+          </div>
+          <div class="keyword-field">
+            <label for="keyword">关键词</label>
+            <input id="keyword" name="keyword" type="search" required maxlength="80" placeholder="例如：咖啡店、北京大学" aria-describedby="search-help">
+          </div>
+          <button id="search-button" type="submit">搜索 POI</button>
+        </div>
+        <p id="search-help">仅查询所选城市内的地点。每页 20 条；点击结果可查看 POI 详情。</p>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite">请选择城市并输入关键词。</p>
+      <section id="results-section" class="search-results" aria-label="POI 搜索结果" aria-busy="false" hidden>
+        <h2 id="results-heading">搜索结果</h2>
+        <div id="results" class="poi-list"></div>
+      </section>
+      <nav id="pagination" class="pagination" aria-label="搜索结果分页" hidden>
+        <button id="previous-page" type="button">上一页</button>
+        <span id="page-label"></span>
+        <button id="next-page" type="button">下一页</button>
+      </nav>
+    </main>
+    <script src="/assets/amap-loader.js"></script>
+    <script src="/assets/poi-search-app.js"></script>
+  </body>
+</html>
