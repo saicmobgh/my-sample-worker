@@ -1,0 +1,40 @@
+.comparison-page { max-width: 960px; }
+.comparison-form h2, .comparison-result h2 { margin: 0 0 16px; font-size: 20px; }
+.comparison-form h2:not(:first-child) { margin-top: 30px; }
+.input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+.input-grid.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: 7px; font-weight: 700; }
+.field label span { color: #647786; font-size: 13px; font-weight: 400; }
+.field input { width: 100%; height: 46px; }
+.field-hint { margin: -7px 0 16px !important; }
+.extra-assumptions { margin: 28px 0; border-top: 1px solid #dce7ea; }
+.extra-assumptions summary { padding: 19px 0 0; color: #006e77; font-weight: 700; cursor: pointer; }
+.extra-assumptions .input-grid { margin: 20px 0; }
+.extra-assumptions .field-hint { margin: 0 !important; }
+.comparison-form > button { margin-top: 3px; }
+.calculator-status { min-height: 20px; }
+.calculator-status.error { color: #b02727; }
+.comparison-result { display: grid; gap: 18px; margin-top: 20px; }
+.result-summary { border-color: #99d1cf; background: #eaf7f5; }
+.outcome-label { margin: 0; color: #006e77; font-weight: 700; }
+.difference-amount { margin: 8px 0; font-size: clamp(30px, 5vw, 45px); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.outcome-explanation { margin: 0; color: #395563; }
+.cost-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cost-card p { margin: 0 0 9px; font-size: clamp(24px, 3.5vw, 32px); font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cost-card span { color: #607480; font-size: 13px; }
+.breakdown dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
+.breakdown dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; padding: 11px 0; border-bottom: 1px solid #e8eff1; }
+.breakdown dt { color: #536875; }
+.breakdown dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.breakdown .net-equity { font-weight: 700; }
+.breakdown .net-equity dt { color: #182c39; }
+.methodology p { margin: 0 0 10px; line-height: 1.65; color: #526574; }
+.methodology p:last-child { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .input-grid.three-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .breakdown dl { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .input-grid, .input-grid.three-columns, .cost-cards { grid-template-columns: 1fr; }
+}

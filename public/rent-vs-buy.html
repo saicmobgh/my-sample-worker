@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>租房与买房成本对比</title>
+  <link rel="icon" type="image/jpeg" href="/assets/favicon.jpeg">
+  <link rel="stylesheet" href="/assets/poi.css">
+  <link rel="stylesheet" href="/assets/rent-vs-buy.css">
+</head>
+<body>
+  <main class="page comparison-page">
+    <header class="page-header">
+      <div><p class="eyebrow">居住成本计算器</p><h1>租房还是买房？</h1><p>输入房价、房租和利率，比较同一时期内两种选择的成本。</p></div>
+      <nav aria-label="页面导航"><a href="/">首页</a><a href="/poi-search.html">POI 搜索</a><a href="/route.html">路线规划</a></nav>
+    </header>
+
+    <form id="comparison-form" class="card comparison-form" novalidate>
+      <h2>基本信息</h2>
+      <div class="input-grid">
+        <div class="field"><label for="house-price">房价 <span>元</span></label><input id="house-price" type="number" min="1" max="1000000000000" step="any" inputmode="decimal" placeholder="例如 3000000" required></div>
+        <div class="field"><label for="monthly-rent">目前月租 <span>元/月</span></label><input id="monthly-rent" type="number" min="0" max="1000000000" step="any" inputmode="decimal" placeholder="例如 6000" required></div>
+        <div class="field"><label for="deposit-rate">存款年利率 <span>%</span></label><input id="deposit-rate" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="例如 2" required></div>
+        <div class="field"><label for="mortgage-rate">房贷年利率 <span>%</span></label><input id="mortgage-rate" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="例如 3.5" required></div>
+      </div>
+
+      <h2>贷款与比较期</h2>
+      <p class="field-hint">以下是可修改的计算假设，不代表实际贷款条件。</p>
+      <div class="input-grid three-columns">
+        <div class="field"><label for="down-payment-rate">首付比例 <span>%</span></label><input id="down-payment-rate" type="number" min="0" max="100" step="any" inputmode="decimal" value="30" required></div>
+        <div class="field"><label for="loan-years">房贷期限 <span>年</span></label><input id="loan-years" type="number" min="1" max="40" step="1" inputmode="numeric" value="30" required></div>
+        <div class="field"><label for="comparison-years">比较期 <span>年</span></label><input id="comparison-years" type="number" min="1" max="40" step="1" inputmode="numeric" value="10" required></div>
+      </div>
+
+      <details class="extra-assumptions">
+        <summary>房价、房租变化与额外费用（可选）</summary>
+        <div class="input-grid three-columns">
+          <div class="field"><label for="price-growth-rate">房价年变化率 <span>%</span></label><input id="price-growth-rate" type="number" min="-50" max="50" step="any" inputmode="decimal" value="0" required></div>
+          <div class="field"><label for="rent-growth-rate">房租年变化率 <span>%</span></label><input id="rent-growth-rate" type="number" min="-50" max="50" step="any" inputmode="decimal" value="0" required></div>
+          <div class="field"><label for="holding-cost-rate">每年持有费用 <span>购入房价的 %</span></label><input id="holding-cost-rate" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" required></div>
+          <div class="field"><label for="purchase-cost-rate">购入费用 <span>房价的 %</span></label><input id="purchase-cost-rate" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" required></div>
+          <div class="field"><label for="sale-cost-rate">卖出费用 <span>卖出价的 %</span></label><input id="sale-cost-rate" type="number" min="0" max="100" step="any" inputmode="decimal" value="0" required></div>
+        </div>
+        <p class="field-hint">持有费用可合并估计物业、维修等支出；默认不计价格变化和额外费用。</p>
+      </details>
+
+      <button type="submit">计算成本差异</button>
+      <p id="calculator-status" class="calculator-status" role="status" aria-live="polite">填写四项基本信息后即可计算。</p>
+    </form>
+
+    <section id="comparison-result" class="comparison-result" aria-label="租买成本对比结果" hidden>
+      <div class="result-summary card"><p id="outcome-label" class="outcome-label"></p><p id="difference-amount" class="difference-amount"></p><p id="outcome-explanation" class="outcome-explanation"></p></div>
+      <div class="cost-cards">
+        <div class="card cost-card"><h2>租房成本现值</h2><p id="rent-cost"></p><span>比较期内每月房租折现之和</span></div>
+        <div class="card cost-card"><h2>买房成本现值</h2><p id="buy-cost"></p><span>首付、月供和费用，减去期末房屋净回收</span></div>
+      </div>
+      <div class="card breakdown">
+        <h2>计算明细</h2>
+        <dl>
+          <div><dt>首付</dt><dd id="down-payment"></dd></div>
+          <div><dt>贷款本金</dt><dd id="loan-principal"></dd></div>
+          <div><dt>每月月供（仅本金和利息）</dt><dd id="monthly-payment"></dd></div>
+          <div><dt>比较期累计房租</dt><dd id="total-rent"></dd></div>
+          <div><dt>比较期累计月供</dt><dd id="total-mortgage"></dd></div>
+          <div><dt>其中：已付房贷利息</dt><dd id="total-interest"></dd></div>
+          <div><dt>购入费用</dt><dd id="purchase-cost"></dd></div>
+          <div><dt>比较期累计持有费用</dt><dd id="total-holding-cost"></dd></div>
+          <div><dt>期末房屋估值</dt><dd id="final-house-value"></dd></div>
+          <div><dt>期末剩余贷款</dt><dd id="remaining-loan"></dd></div>
+          <div><dt>预计卖出费用</dt><dd id="sale-cost"></dd></div>
+          <div class="net-equity"><dt>期末房屋净回收</dt><dd id="net-equity"></dd></div>
+        </dl>
+      </div>
+      <div class="card methodology">
+        <h2>口径说明</h2>
+        <p>买房成本现值 = 首付 + 购入费用 + 月供与持有费用现值 − 期末房屋净回收现值；租房成本现值 = 房租现值。两者之差为买房成本减去租房成本。</p>
+        <p>以输入的存款年利率换算月有效利率，反映资金用于存款时的机会成本；假设房租和月供每月末支付。房贷按固定利率、等额本息计算。房租每满一年调整一次，房价按年复利变化；期末假设卖出房屋并还清剩余贷款。未输入的额外费用按 0 计算，不计税收、租房押金及其他未列明支出。</p>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/rent-vs-buy-calculator.js"></script>
+  <script src="/assets/rent-vs-buy-app.js"></script>
+</body>
+</html>
